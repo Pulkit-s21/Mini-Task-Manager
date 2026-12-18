@@ -2,6 +2,7 @@ import Task from "../../../models/Tasks"
 import { handleApiError } from "../../lib/handleApiError"
 import { connectDB } from "../../lib/mongodb"
 import { createTaskSchema } from "../../lib/validations/task"
+import { revalidatePath } from "next/cache"
 
 export async function GET(req: Request) {
   try {
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
     }
 
     const task = await Task.create(validation.data)
+    revalidatePath("/")
 
     return Response.json(task, { status: 201 })
   } catch (err) {
