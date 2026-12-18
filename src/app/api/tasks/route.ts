@@ -1,5 +1,7 @@
 import Task from "../../../models/Tasks"
+import { handleApiError } from "../../lib/handleApiError"
 import { connectDB } from "../../lib/mongodb"
+import { createTaskSchema } from "../../lib/validations/task"
 
 export async function GET(req: Request) {
   try {
@@ -9,6 +11,9 @@ export async function GET(req: Request) {
 
     const status = searchParams.get("status")
     const priority = searchParams.get("priority")
+    const page = Number(searchParams.get("page") || 1)
+    const limit = Number(searchParams.get("limit") || 10)
+    const skip = (page - 1) * limit
 
     const filter: Record<string, string> = {}
 
@@ -16,15 +21,22 @@ export async function GET(req: Request) {
     if (priority) filter.priority = priority
 
     const tasks = await Task.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
 
-    return Response.json(tasks)
+    const TOTAL_TASKS = await Task.countDocuments(filter)
+    const TOTAL_PAGES = Math.ceil(TOTAL_TASKS / limit)
+
+    return Response.json({
+      tasks,
+      page,
+      limit,
+      totalTasks: TOTAL_TASKS,
+      totalPages: TOTAL_PAGES,
+    })
   } catch (err) {
-    return Response.json(
-      {
-        message: `Failed to create task: ${err}`,
-      },
-      { status: 500 },
-    )
+    return handleApiError(err)
   }
 }
 
@@ -32,22 +44,24 @@ export async function POST(req: Request) {
   try {
     await connectDB()
 
-    const { title, description, status, priority } = await req.json()
+    const body = await req.json()
 
-    const task = await Task.create({
-      title,
-      description,
-      priority,
-      status,
-    })
+    const validation = createTaskSchema.safeParse(body)
+
+    if (!validation.success) {
+      return Response.json(
+        {
+          message: "Invalid task data",
+          errors: validation.error.flatten(),
+        },
+        { status: 400 },
+      )
+    }
+
+    const task = await Task.create(validation.data)
 
     return Response.json(task, { status: 201 })
   } catch (err) {
-    return Response.json(
-      {
-        message: `Failed to create task: ${err}`,
-      },
-      { status: 500 },
-    )
+    return handleApiError(err)
   }
 }
