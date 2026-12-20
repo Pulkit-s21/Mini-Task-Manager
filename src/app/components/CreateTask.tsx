@@ -1,11 +1,16 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 
-export const CreateTask = () => {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
+export const CreateTask = ({
+  loading,
+  setLoading,
+  fetchTasks,
+}: {
+  loading: boolean
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>
+  fetchTasks: () => void
+}) => {
   const [taskData, setTaskData] = useState({
     title: "",
     description: "",
@@ -34,7 +39,7 @@ export const CreateTask = () => {
         return
       }
 
-      router.refresh()
+      fetchTasks()
 
       setTaskData({
         title: "",
@@ -55,6 +60,7 @@ export const CreateTask = () => {
           type="text"
           name="title"
           placeholder="Enter Title"
+          className="border border-gray-400 p-1"
           required
           value={taskData.title}
           onChange={(e) => setTaskData({ ...taskData, title: e.target.value })}
@@ -66,6 +72,7 @@ export const CreateTask = () => {
           type="text"
           name="description"
           placeholder="Enter description"
+          className="border border-gray-400 p-1"
           value={taskData.description}
           onChange={(e) =>
             setTaskData({ ...taskData, description: e.target.value })

@@ -1,18 +1,30 @@
 "use client"
-
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { PRIORITY, STATUS, Task } from "../lib/helper"
 
-export const TaskList = ({ tasks }: { tasks: Task[] }) => {
-  const [loading, setLoading] = useState(false)
-  const [debouncedSearch, setDebouncedSearch] = useState("")
-  const [search, setSearch] = useState("")
-  const [filteredTasks, setFilteredTasks] = useState(tasks)
-  const [status, setStatus] = useState("")
-  const [priority, setPriority] = useState("")
-  const router = useRouter()
-
+export const TaskList = ({
+  loading,
+  fetchTasks,
+  search,
+  setSearch,
+  filteredTasks,
+  setDebouncedSearch,
+  status,
+  setStatus,
+  priority,
+  setPriority,
+}: {
+  loading: boolean
+  search: string
+  filteredTasks: Task[]
+  setSearch: React.Dispatch<React.SetStateAction<string>>
+  status: string
+  setStatus: React.Dispatch<React.SetStateAction<string>>
+  priority: string
+  setPriority: React.Dispatch<React.SetStateAction<string>>
+  setDebouncedSearch: React.Dispatch<React.SetStateAction<string>>
+  fetchTasks: () => void
+}) => {
   async function updateStatus(id: string, status: string) {
     try {
       const res = await fetch(`/api/tasks/${id}`, {
@@ -28,7 +40,7 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
         return
       }
 
-      router.refresh()
+      await fetchTasks()
     } catch (err) {
       console.error("Failed to update status", err)
     }
@@ -47,43 +59,15 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
         return
       }
 
-      router.refresh()
+      await fetchTasks()
     } catch (err) {
       return console.error("Failed to delete task", err)
     }
   }
 
   useEffect(() => {
-    async function fetchTasks() {
-      try {
-        setLoading(true)
-        const params = new URLSearchParams()
-
-        if (status) params.set("status", status)
-        if (priority) params.set("priority", priority)
-        if (debouncedSearch) params.set("search", debouncedSearch)
-
-        const query = params.toString()
-        const url = query ? `/api/tasks?${query}` : "/api/tasks"
-
-        const res = await fetch(url)
-        const data = await res.json()
-
-        if (!res.ok) {
-          console.error(data.message)
-          return
-        }
-
-        setFilteredTasks(data.tasks)
-      } catch (err) {
-        console.error("Failed to fetch tasks", err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
     fetchTasks()
-  }, [priority, status, debouncedSearch])
+  }, [fetchTasks])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -91,7 +75,7 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
     }, 500)
 
     return () => clearTimeout(timer)
-  }, [search])
+  }, [search, setDebouncedSearch])
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
