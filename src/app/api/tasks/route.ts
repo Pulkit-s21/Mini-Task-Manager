@@ -12,14 +12,20 @@ export async function GET(req: Request) {
 
     const status = searchParams.get("status")
     const priority = searchParams.get("priority")
+    const search = searchParams.get("search")
     const page = Number(searchParams.get("page") || 1)
     const limit = Number(searchParams.get("limit") || 10)
     const skip = (page - 1) * limit
 
-    const filter: Record<string, string> = {}
+    const filter: Record<string, any> = {}
 
     if (status) filter.status = status
     if (priority) filter.priority = priority
+    if (search)
+      filter.title = {
+        $regex: search,
+        $options: "i",
+      }
 
     const tasks = await Task.find(filter)
       .sort({ createdAt: -1 })

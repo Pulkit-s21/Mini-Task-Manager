@@ -5,6 +5,9 @@ import { useEffect, useState } from "react"
 import { PRIORITY, STATUS, Task } from "../lib/helper"
 
 export const TaskList = ({ tasks }: { tasks: Task[] }) => {
+  const [loading, setLoading] = useState(false)
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [search, setSearch] = useState("")
   const [filteredTasks, setFilteredTasks] = useState(tasks)
   const [status, setStatus] = useState("")
   const [priority, setPriority] = useState("")
@@ -53,10 +56,12 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
   useEffect(() => {
     async function fetchTasks() {
       try {
+        setLoading(true)
         const params = new URLSearchParams()
 
         if (status) params.set("status", status)
         if (priority) params.set("priority", priority)
+        if (debouncedSearch) params.set("search", debouncedSearch)
 
         const query = params.toString()
         const url = query ? `/api/tasks?${query}` : "/api/tasks"
@@ -72,11 +77,21 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
         setFilteredTasks(data.tasks)
       } catch (err) {
         console.error("Failed to fetch tasks", err)
+      } finally {
+        setLoading(false)
       }
     }
 
     fetchTasks()
-  }, [priority, status])
+  }, [priority, status, debouncedSearch])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search)
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [search])
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -92,6 +107,7 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
             </option>
           ))}
         </select>
+
         <select value={priority} onChange={(e) => setPriority(e.target.value)}>
           <option value={""}>All</option>
           {PRIORITY.map((priority, i) => (
@@ -100,11 +116,19 @@ export const TaskList = ({ tasks }: { tasks: Task[] }) => {
             </option>
           ))}
         </select>
+
+        <input
+          placeholder="Search by title..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
       {/* List */}
       <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {filteredTasks.length === 0 ? (
+        {loading ? (
+          "Loading..."
+        ) : filteredTasks.length === 0 ? (
           <p>No task found</p>
         ) : (
           filteredTasks.map((task) => (
