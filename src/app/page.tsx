@@ -1,8 +1,8 @@
 "use cache"
 
+import Task from "../models/Tasks"
 import { connectDB } from "./lib/mongodb"
 import { TaskList } from "./components/TaskList"
-import Task from "../models/Tasks"
 import { CreateTask } from "./components/CreateTask"
 
 export default async function Home() {

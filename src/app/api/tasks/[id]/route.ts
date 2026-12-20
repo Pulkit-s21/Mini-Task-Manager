@@ -2,6 +2,7 @@ import { connectDB } from "../../../lib/mongodb"
 import Task from "../../../../models/Tasks"
 import { updateTaskSchema } from "../../../lib/validations/task"
 import { handleApiError } from "../../../lib/handleApiError"
+import { revalidatePath } from "next/cache"
 
 export async function PATCH(
   req: Request,
@@ -33,6 +34,8 @@ export async function PATCH(
     if (!task)
       return Response.json({ message: "Task not found" }, { status: 404 })
 
+    revalidatePath("/")
+
     return Response.json(task, { status: 200 })
   } catch (err) {
     return handleApiError(err)
@@ -51,6 +54,8 @@ export async function DELETE(
 
     if (!task)
       return Response.json({ message: "Task not found" }, { status: 404 })
+
+    revalidatePath("/")
 
     return Response.json({ message: "Task deleted" }, { status: 200 })
   } catch (err) {
