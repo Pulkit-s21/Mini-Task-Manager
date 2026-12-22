@@ -1,6 +1,7 @@
 "use client"
 import { useEffect } from "react"
 import { PRIORITY, STATUS, Task } from "../lib/helper"
+import { Pagination } from "./Pagination"
 
 export const TaskList = ({
   loading,
@@ -13,6 +14,11 @@ export const TaskList = ({
   setStatus,
   priority,
   setPriority,
+  page,
+  setPage,
+  limit,
+  setLimit,
+  totalPages,
 }: {
   loading: boolean
   search: string
@@ -23,6 +29,11 @@ export const TaskList = ({
   priority: string
   setPriority: React.Dispatch<React.SetStateAction<string>>
   setDebouncedSearch: React.Dispatch<React.SetStateAction<string>>
+  page: number
+  setPage: React.Dispatch<React.SetStateAction<number>>
+  limit: number
+  totalPages: number
+  setLimit: React.Dispatch<React.SetStateAction<number>>
   fetchTasks: () => void
 }) => {
   async function updateStatus(id: string, status: string) {
@@ -145,6 +156,14 @@ export const TaskList = ({
         Total Tasks:{" "}
         {filteredTasks.length > 0 ? filteredTasks.length : "No task found"}
       </p>
+
+      <Pagination
+        page={page}
+        setPage={setPage}
+        totalPages={totalPages}
+        limit={limit}
+        setLimit={setLimit}
+      />
     </div>
   )
 }

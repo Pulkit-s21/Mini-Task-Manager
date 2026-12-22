@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Task } from "../lib/helper"
 import { CreateTask } from "./CreateTask"
 import { TaskList } from "./TaskList"
@@ -12,6 +12,9 @@ export const TaskManager = ({ tasks }: { tasks: Task[] }) => {
   const [filteredTasks, setFilteredTasks] = useState(tasks)
   const [status, setStatus] = useState("")
   const [priority, setPriority] = useState("")
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
+  const [totalPages, setTotalPages] = useState(0)
 
   const fetchTasks = useCallback(async () => {
     const controller = new AbortController()
@@ -23,6 +26,8 @@ export const TaskManager = ({ tasks }: { tasks: Task[] }) => {
       if (status) params.set("status", status)
       if (priority) params.set("priority", priority)
       if (debouncedSearch) params.set("search", debouncedSearch)
+      if (limit) params.set("limit", String(limit))
+      if (page) params.set("page", String(page))
 
       const query = params.toString()
       const url = query ? `/api/tasks?${query}` : "/api/tasks"
@@ -36,6 +41,7 @@ export const TaskManager = ({ tasks }: { tasks: Task[] }) => {
       }
 
       setFilteredTasks(data.tasks)
+      setTotalPages(data.totalPages)
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
         return
@@ -49,7 +55,11 @@ export const TaskManager = ({ tasks }: { tasks: Task[] }) => {
     return () => {
       controller.abort()
     }
-  }, [priority, status, debouncedSearch])
+  }, [priority, status, debouncedSearch, limit, page])
+
+  useEffect(() => {
+    setPage(1)
+  }, [limit, status, priority, debouncedSearch])
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,6 +80,11 @@ export const TaskManager = ({ tasks }: { tasks: Task[] }) => {
         setStatus={setStatus}
         priority={priority}
         setPriority={setPriority}
+        page={page}
+        setPage={setPage}
+        limit={limit}
+        setLimit={setLimit}
+        totalPages={totalPages}
       />
     </div>
   )

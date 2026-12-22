@@ -61,6 +61,7 @@ export const CreateTask = ({
           name="title"
           placeholder="Enter Title"
           className="border border-gray-400 p-1"
+          autoComplete="off"
           required
           value={taskData.title}
           onChange={(e) => setTaskData({ ...taskData, title: e.target.value })}
@@ -72,6 +73,7 @@ export const CreateTask = ({
           type="text"
           name="description"
           placeholder="Enter description"
+          autoComplete="off"
           className="border border-gray-400 p-1"
           value={taskData.description}
           onChange={(e) =>
