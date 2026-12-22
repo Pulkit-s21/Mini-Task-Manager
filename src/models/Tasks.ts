@@ -18,6 +18,10 @@ const TaskSchema = new Schema(
       enum: ["LOW", "MEDIUM", "HIGH"],
       default: "MEDIUM",
     },
+    tags: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true },
 )

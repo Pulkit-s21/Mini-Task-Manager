@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     const limit = Number(searchParams.get("limit") || 10)
     const skip = (page - 1) * limit
 
-    const filter: Record<string, any> = {}
+    const filter: Record<string, unknown> = {}
 
     if (status) filter.status = status
     if (priority) filter.priority = priority
@@ -28,6 +28,7 @@ export async function GET(req: Request) {
       }
 
     const tasks = await Task.find(filter)
+      .select("title description createdAt status priority") // inclusive projection
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
