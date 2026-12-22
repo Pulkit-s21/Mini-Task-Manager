@@ -30,8 +30,7 @@ export async function PATCH(
 
     return Response.json({ task: updatedTask }, { status: 200 })
   } catch (err) {
-    handleApiError(err)
-    return Response.json(`Internal Server Error`, { status: 500 })
+    return handleApiError(err)
   }
 }
 
@@ -49,9 +48,13 @@ export async function DELETE(
       return Response.json({ message: "Tag must be a string" }, { status: 400 })
     }
 
-    const task = await Task.findByIdAndDelete(id, {
-      $pull: { tags: body.tag.trim() },
-    })
+    const task = await Task.findByIdAndUpdate(
+      id,
+      {
+        $pull: { tags: body.tag.trim() },
+      },
+      { new: true, runValidators: true },
+    )
 
     if (!task)
       return Response.json(
@@ -61,7 +64,6 @@ export async function DELETE(
 
     return Response.json({ task }, { status: 200 })
   } catch (err) {
-    handleApiError(err)
-    return Response.json(`Internal Server Error`, { status: 500 })
+    return handleApiError(err)
   }
 }
