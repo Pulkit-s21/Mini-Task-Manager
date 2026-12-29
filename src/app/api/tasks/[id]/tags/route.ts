@@ -1,4 +1,4 @@
-import Task from "../../../../../models/Tasks"
+import Task from "@/models/Tasks"
 import { handleApiError } from "../../../../lib/handleApiError"
 import { connectDB } from "../../../../lib/mongodb"
 

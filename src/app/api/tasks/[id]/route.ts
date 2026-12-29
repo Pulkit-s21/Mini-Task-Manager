@@ -1,5 +1,6 @@
+import mongoose from "mongoose"
+import Task from "@/models/Tasks"
 import { connectDB } from "../../../lib/mongodb"
-import Task from "../../../../models/Tasks"
 import { updateTaskSchema } from "../../../lib/validations/task"
 import { handleApiError } from "../../../lib/handleApiError"
 import { revalidatePath } from "next/cache"
@@ -12,9 +13,16 @@ export async function PATCH(
     await connectDB()
 
     const { id } = await params
+
     const body = await req.json()
 
-    const validation = updateTaskSchema.safeParse(body)
+    const { userId, ...taskData } = body
+
+    if (!mongoose.isValidObjectId(userId)) {
+      return Response.json({ message: "Invalid User id" }, { status: 400 })
+    }
+
+    const validation = updateTaskSchema.safeParse(taskData)
 
     if (!validation.success) {
       return Response.json(
@@ -26,10 +34,14 @@ export async function PATCH(
       )
     }
 
-    const task = await Task.findByIdAndUpdate(id, validation.data, {
-      new: true,
-      runValidators: true,
-    })
+    const task = await Task.findOneAndUpdate(
+      { _id: id, userId },
+      validation.data,
+      {
+        new: true,
+        runValidators: true,
+      },
+    )
 
     if (!task)
       return Response.json({ message: "Task not found" }, { status: 404 })
@@ -49,8 +61,16 @@ export async function DELETE(
   try {
     await connectDB()
 
+    const { searchParams } = new URL(req.url)
+
     const { id } = await params
-    const task = await Task.findByIdAndDelete(id)
+    const userId = searchParams.get("userId")
+
+    if (!mongoose.isValidObjectId(userId)) {
+      return Response.json({ message: "Invalid User id" }, { status: 400 })
+    }
+
+    const task = await Task.findOneAndDelete({ _id: id, userId })
 
     if (!task)
       return Response.json({ message: "Task not found" }, { status: 404 })
