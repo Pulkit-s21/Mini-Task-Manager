@@ -12,7 +12,7 @@ export const Pagination = ({
   setLimit: React.Dispatch<React.SetStateAction<number>>
 }) => {
   return (
-    <div>
+    <div className="flex flex-col gap-2 items-center">
       <div className="flex gap-4">
         <button
           disabled={page === 1}
@@ -29,13 +29,17 @@ export const Pagination = ({
         </button>
       </div>
 
-      <input
-        type="text"
-        placeholder="Change Limit"
-        className="border border-gray-500 text-center"
-        value={limit}
-        onChange={(e) => setLimit(Number(e.target.value))}
-      />
+      <div className="flex gap-2">
+        Items per page:
+        <input
+          type="number"
+          placeholder="Change Limit"
+          className="border border-gray-500 text-center"
+          value={limit}
+          min="1"
+          onChange={(e) => setLimit(Number(e.target.value))}
+        />
+      </div>
     </div>
   )
 }
