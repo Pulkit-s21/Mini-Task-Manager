@@ -1,6 +1,6 @@
 "use cache"
 
-import Task from "../models/Tasks"
+import Task from "@/models/Tasks"
 import { connectDB } from "./lib/mongodb"
 import { TaskManager } from "./components/TaskManager"
 
