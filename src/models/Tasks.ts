@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose"
+import { required } from "zod/mini"
 
 const TaskSchema = new Schema(
   {
@@ -21,6 +22,11 @@ const TaskSchema = new Schema(
     tags: {
       type: [String],
       default: [],
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
   },
   { timestamps: true },
