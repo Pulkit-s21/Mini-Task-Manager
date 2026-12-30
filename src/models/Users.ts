@@ -13,6 +13,11 @@ const UserSchema = new Schema(
       trim: true,
       required: true,
     },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+    },
   },
   { timestamps: true },
 )
