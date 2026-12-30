@@ -1,6 +1,7 @@
 import Task from "@/models/Tasks"
 import { handleApiError } from "../../../../lib/handleApiError"
 import { connectDB } from "../../../../lib/mongodb"
+import { getCurrentUserId } from "../../../../lib/auth"
 
 export async function PATCH(
   req: Request,
@@ -9,6 +10,12 @@ export async function PATCH(
   try {
     await connectDB()
 
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
+
     const { id } = await params
     const body = await req.json()
 
@@ -16,8 +23,8 @@ export async function PATCH(
       return Response.json({ message: "Tag must be a string" }, { status: 400 })
     }
 
-    const updatedTask = await Task.findByIdAndUpdate(
-      id,
+    const updatedTask = await Task.findOneAndUpdate(
+      { _id: id, userId },
       { $addToSet: { tags: body.tag.trim() } },
       { new: true, runValidators: true },
     )

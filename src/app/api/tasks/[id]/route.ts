@@ -4,6 +4,7 @@ import { connectDB } from "../../../lib/mongodb"
 import { updateTaskSchema } from "../../../lib/validations/task"
 import { handleApiError } from "../../../lib/handleApiError"
 import { revalidatePath } from "next/cache"
+import { getCurrentUserId } from "../../../lib/auth"
 
 export async function PATCH(
   req: Request,
@@ -12,11 +13,17 @@ export async function PATCH(
   try {
     await connectDB()
 
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
+
     const { id } = await params
 
     const body = await req.json()
 
-    const { userId, ...taskData } = body
+    const taskData = body
 
     if (!mongoose.isValidObjectId(userId)) {
       return Response.json({ message: "Invalid User id" }, { status: 400 })
@@ -61,10 +68,13 @@ export async function DELETE(
   try {
     await connectDB()
 
-    const { searchParams } = new URL(req.url)
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
 
     const { id } = await params
-    const userId = searchParams.get("userId")
 
     if (!mongoose.isValidObjectId(userId)) {
       return Response.json({ message: "Invalid User id" }, { status: 400 })

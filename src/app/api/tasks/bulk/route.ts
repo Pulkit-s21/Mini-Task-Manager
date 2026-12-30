@@ -3,10 +3,17 @@ import Task from "@/models/Tasks"
 import { handleApiError } from "../../../lib/handleApiError"
 import { connectDB } from "../../../lib/mongodb"
 import { bulkUpdatePrioritySchema } from "../../../lib/validations/task"
+import { getCurrentUserId } from "../../../lib/auth"
 
 export async function PATCH(req: Request) {
   try {
     await connectDB()
+
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
 
     const body = await req.json()
 
@@ -24,7 +31,7 @@ export async function PATCH(req: Request) {
 
     const operations = validation.data.ids.map((id) => ({
       updateOne: {
-        filter: { _id: id },
+        filter: { _id: id, userId },
         update: { $set: { priority: validation.data.priority } },
       },
     }))

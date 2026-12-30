@@ -5,17 +5,23 @@ import { handleApiError } from "../../lib/handleApiError"
 import { connectDB } from "../../lib/mongodb"
 import { createTaskSchema } from "../../lib/validations/task"
 import { revalidatePath } from "next/cache"
+import { getCurrentUserId } from "../../lib/auth"
 
 export async function GET(req: Request) {
   try {
     await connectDB()
+
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
 
     const { searchParams } = new URL(req.url)
 
     const status = searchParams.get("status")
     const priority = searchParams.get("priority")
     const search = searchParams.get("search")
-    const userId = searchParams.get("userId")
     const page = Number(searchParams.get("page") || 1)
     const limit = Number(searchParams.get("limit") || 10)
     const skip = (page - 1) * limit
@@ -64,7 +70,13 @@ export async function POST(req: Request) {
 
     const body = await req.json()
 
-    const { userId, ...taskData } = body
+    const userId = await getCurrentUserId()
+
+    if (!userId) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 })
+    }
+
+    const taskData = body
 
     const validation = createTaskSchema.safeParse(taskData)
 

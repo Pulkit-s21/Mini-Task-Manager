@@ -1,8 +1,10 @@
 import bcrypt from "bcryptjs"
-import User from "../../../../models/Users"
+import User from "@/models/Users"
 import { handleApiError } from "../../../lib/handleApiError"
 import { connectDB } from "../../../lib/mongodb"
 import { loginSchema } from "../../../lib/validations/task"
+import { createToken } from "../../../lib/auth"
+import { cookies } from "next/headers"
 
 export async function POST(req: Request) {
   try {
@@ -35,6 +37,17 @@ export async function POST(req: Request) {
         { message: "Invalid email or password" },
         { status: 401 },
       )
+
+    const token = await createToken(user._id.toString())
+    const cookieStore = await cookies()
+
+    cookieStore.set("token", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 7,
+      path: "/",
+    })
 
     return Response.json({ message: "Login successful" }, { status: 200 })
   } catch (err) {
